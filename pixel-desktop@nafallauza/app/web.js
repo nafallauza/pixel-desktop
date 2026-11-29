@@ -1,5 +1,5 @@
-// Pegboard view: shows the Pegboard wallpaper (../pegboard/index.html) in a WebKit view instead of the pixel room.
-// The extension starts this instead of main.js when settings.view is 'pegboard'; PD_WINDOWED=1 runs it as a normal window.
+// Shows the Pegboard wallpaper (../pegboard/index.html) in a WebKit view; the extension turns the window into the desktop.
+// PD_WINDOWED=1 runs it as a normal window.
 import Gtk from 'gi://Gtk?version=4.0';
 import WebKit from 'gi://WebKit?version=6.0';
 import Gio from 'gi://Gio';
@@ -7,7 +7,7 @@ import GLib from 'gi://GLib';
 import { store, flush } from './store.js';
 import System from 'system';
 
-// Same as main.js: a static board doesn't need the GPU renderers, which load the driver (+100 MB or more).
+// A static board doesn't need the GPU renderers, which load the driver (+100 MB or more).
 GLib.setenv('GSK_RENDERER', 'cairo', false);
 const page = Gio.File.new_for_uri(import.meta.url).get_parent().get_parent().get_child('pegboard').get_child('index.html');
 const sub = dir => GLib.build_filenamev([dir, 'pixel-desktop', 'pegboard']);
@@ -17,13 +17,15 @@ app.connect('activate', () => {
   // the page's to-do and journal live in localStorage, so it needs a persistent data folder
   const session = new WebKit.NetworkSession({ data_directory: sub(GLib.get_user_data_dir()), cache_directory: sub(GLib.get_user_cache_dir()) });
   const content = new WebKit.UserContentManager();
-  // Pegboard's settings post {view: 'pixel'}; the extension sees settings.view change in data.json and swaps apps.
+  // Pegboard's settings show a monitor choice here and post {monitor}; the extension watches data.json and moves the board.
+  const monitor = () => store.get('settings', {}).monitor === 'laptop' ? 'laptop' : 'auto';
+  content.add_script(new WebKit.UserScript(`window.pdMonitor = '${monitor()}';`, WebKit.UserContentInjectedFrames.TOP_FRAME, WebKit.UserScriptInjectionTime.START, null, null));
   content.register_script_message_handler('pd', null);
   content.connect('script-message-received::pd', (_m, value) => {
     let msg = {};
     try { msg = JSON.parse(value.to_json(0)); } catch { /* not ours */ }
-    if (msg?.view !== 'pixel') return;
-    store.set('settings', { ...store.get('settings', {}), view: 'pixel' });
+    if (!['auto', 'laptop'].includes(msg?.monitor)) return;
+    store.set('settings', { ...store.get('settings', {}), monitor: msg.monitor });
     flush();
   });
   const web = new WebKit.WebView({ network_session: session, user_content_manager: content });

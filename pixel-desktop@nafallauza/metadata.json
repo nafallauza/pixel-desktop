@@ -1,6 +1,8 @@
 {
   "uuid": "pixel-desktop@nafallauza",
   "name": "Pixel Desktop",
-  "description": "Ruangan pixel art interaktif sebagai desktop: kucing, jam, cuaca, kalender libur, to-do, Pomodoro, jurnal, catatan.",
-  "shell-version": ["50"]
+  "description": "Pegboard sebagai desktop GNOME: jam, cuaca, to-do, agenda Google Calendar, timer fokus, jurnal, dan kucing di rak.",
+  "shell-version": [
+    "50"
+  ]
 }

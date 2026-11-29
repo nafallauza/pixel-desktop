@@ -1,4 +1,4 @@
-// Which monitor shows the room. Pure so node can test it.
+// Which monitor shows the board. Pure so node can test it.
 // monitors: [{ index, builtin, width, height }]; choice: 'auto' | 'laptop' ('external' from older settings = 'auto')
 // auto: an external monitor while one is plugged in (the largest if several), else the laptop.
 export function pickMonitor(monitors, choice, primaryIndex) {

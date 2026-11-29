@@ -1,28 +1,24 @@
 # Pixel Desktop
 
-A pixel-art room that lives on your GNOME desktop. The sky outside the window follows the time of day and the weather, a cat wanders around, and the widgets you actually use sit on the wall: tasks, calendar, clock, Pomodoro and a journal.
+A GNOME extension that puts [Pegboard](https://github.com/nafallauza/pegboard) on your desktop: a calm board with a big clock and the weather, tasks with due dates, today's Google Calendar agenda, a focus timer, a journal, and a cat asleep on the shelf until you click it.
 
-![Pixel Desktop, light](screenshots/pixel-desktop-light.jpg)
-![Pixel Desktop, dark](screenshots/pixel-desktop-dark.jpg)
+![Pegboard on GNOME, light](https://raw.githubusercontent.com/nafallauza/pegboard/main/screenshots/pegboard-light.jpg)
+![Pegboard on GNOME, dark](https://raw.githubusercontent.com/nafallauza/pegboard/main/screenshots/pegboard-dark.jpg)
 
 ## What it does
 
-- **Tasks with deadlines**: synced with Google Tasks through GNOME Online Accounts, or kept locally. Each task has a status (not started, in progress, done) and an optional due date ("today", "tomorrow", "in 5 days").
-- **Calendar**: month view with Indonesian public holidays, plus today's timed agenda from Google Calendar. You can add events from the card.
-- **Clock and weather**: from Open-Meteo, so no API key is needed.
-- **Pomodoro, journal and sticky notes**.
-- **A living room**: the window shows morning, evening and night, rain and clouds. The cat reacts when you click it.
-- **Fits your setup**: follows GNOME light/dark mode. Moves to the external monitor when you plug one in and back to the laptop when you unplug it.
-- **Two looks**: the pixel room, or [Pegboard](https://github.com/nafallauza/pegboard), a calm minimal board. Switch in Settings → Tampilan desktop.
-- **Light on resources**: the pixel room uses under 100 MB of RAM and pauses animation while windows cover the desktop. Pegboard runs in WebKit and uses about 270 MB.
+- **Lives on the desktop**: the board sits below every window, on all workspaces, and stays out of Alt+Tab and the overview. You can still click and type on it.
+- **Follows your monitor**: it moves to the external monitor when you plug one in and back to the laptop when you unplug it. In Settings → Layar you can keep it on the laptop instead.
+- **Matching wallpaper**: other monitors get a plain board-colored wallpaper, light or dark with GNOME.
+- **Follows GNOME light/dark mode** live.
+- **Google Calendar without a server**: a small Apps Script on your own Google account. Setup steps are in Pegboard's [PANDUAN](https://github.com/nafallauza/pegboard/blob/main/PANDUAN.md).
 
-The interface is in Indonesian.
+The interface is in Indonesian. It uses about 270 MB of RAM.
 
 ## Requirements
 
 - GNOME Shell 50 on Wayland (tested on Fedora 44)
-- `gjs` and GTK 4 (installed with GNOME)
-- Optional: a Google account in **Settings → Online Accounts** for Tasks and Calendar
+- `gjs`, GTK 4 and WebKitGTK 6 (`webkitgtk6.0` on Fedora)
 
 ## Install
 
@@ -32,27 +28,28 @@ cd pixel-desktop
 ./install.sh
 ```
 
-Log out and back in. To turn it off: `gnome-extensions disable pixel-desktop@nafallauza`.
+Log out and back in. To turn it off: `gnome-extensions disable pixel-desktop@nafallauza`. The installer also sets your wallpaper to the board pattern; change it back in Settings → Appearance.
 
-Your data stays in `~/.local/share/pixel-desktop/data.json`. Google data is read through evolution-data-server, so the app never sees your password.
+Tasks, journal and settings stay on your computer in `~/.local/share/pixel-desktop/`.
 
 ## How it works
 
-The GNOME Shell extension (`extension.js`) starts the app as a Wayland client, marks its window as the desktop and keeps it sized to the chosen monitor's work area. The app (`app/`) is GJS + GTK 4: the room is drawn with Cairo at pixel scale and the widgets are regular GTK widgets on top. In Pegboard mode the extension starts `app/web.js` instead, which shows `pegboard/` (a git submodule) in a WebKit view.
+The GNOME Shell extension (`extension.js`) starts `app/web.js` as a Wayland client, marks its window as the desktop and keeps it sized to the chosen monitor's work area. `app/web.js` is a small GJS + GTK 4 app that shows `pegboard/` (a git submodule) in a WebKit view with its own storage folder. Pegboard's settings send the monitor choice back to it, and the extension picks that up from `data.json`.
 
 ```
 pixel-desktop@nafallauza/
   extension.js   window placement, monitor following
   monitor.js     which monitor to use
-  app/           GTK app: scene, widgets, Google (EDS), storage; web.js for Pegboard
+  app/           web.js (WebKit view), store.js (data.json)
+  backgrounds/   board wallpaper for other monitors
   pegboard/      Pegboard wallpaper (submodule)
-tests/           node tests for the pure logic
+tests/           node test for monitor.js
 ```
 
-Run the tests with `for t in tests/*.test.mjs; do node "$t"; done`.
+Run the tests with `node tests/monitor.test.mjs`.
 
 ## License
 
-Free to use, modify and share, but not to sell: [PolyForm Noncommercial 1.0.0](LICENSE). The pixel fonts Silkscreen and VT323 are under the SIL Open Font License.
+Free to use, modify and share, but not to sell: [PolyForm Noncommercial 1.0.0](LICENSE).
 
-Made by [nafallauza](https://github.com/nafallauza). Pegboard also runs on Windows through Lively Wallpaper: see its [repo](https://github.com/nafallauza/pegboard).
+Made by [nafallauza](https://github.com/nafallauza). Pegboard also runs on Windows through Lively Wallpaper and in any browser: see its [repo](https://github.com/nafallauza/pegboard).

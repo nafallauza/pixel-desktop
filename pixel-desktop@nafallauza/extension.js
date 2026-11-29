@@ -1,4 +1,4 @@
-// Launches app/main.js (pixel room) or app/web.js (Pegboard) as a Wayland client we own, then turns its window into the desktop layer:
+// Launches app/web.js (Pegboard in a WebKit view) as a Wayland client we own, then turns its window into the desktop layer:
 // below every window, on all workspaces, hidden from Alt+Tab / overview, sized to the chosen monitor's work area.
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
@@ -17,7 +17,7 @@ export default class PixelDesktopExtension extends Extension {
       global.display.connect('workareas-changed', () => this._place()),
     ];
     this._monitorsId = Main.layoutManager.connect('monitors-changed', () => this._place());
-    // The app saves the monitor choice in data.json (written atomically, so watch the folder for the rename).
+    // Pegboard's settings save the monitor choice in data.json (written atomically, so watch the folder for the rename).
     GLib.mkdir_with_parents(DATA_DIR, 0o700);
     this._dirMon = Gio.File.new_for_path(DATA_DIR).monitor_directory(Gio.FileMonitorFlags.WATCH_MOVES, null);
     this._dirMon.connect('changed', (_m, file, other) => {
@@ -43,22 +43,18 @@ export default class PixelDesktopExtension extends Extension {
   }
 
   _spawn() {
-    const pegboard = this._view === 'pegboard' && GLib.file_test(`${this.path}/pegboard/index.html`, GLib.FileTest.EXISTS);
     const launcher = new Gio.SubprocessLauncher({ flags: Gio.SubprocessFlags.NONE });
-    const client = Meta.WaylandClient.new_subprocess(global.context, launcher, ['gjs', '-m', `${this.path}/app/${pegboard ? 'web' : 'main'}.js`]);
+    const client = Meta.WaylandClient.new_subprocess(global.context, launcher, ['gjs', '-m', `${this.path}/app/web.js`]);
     this._client = client;
     client.get_subprocess().wait_async(null, () => {
       if (this._client !== client) return; // disabled meanwhile
       this._client = null;
       this._window = null;
-      // a view switch kills the app on purpose: start the other one right away
-      const switching = this._switching;
-      this._switching = false;
-      if (!switching && ++this._restarts > 5) {
+      if (++this._restarts > 5) {
         console.error('pixel-desktop: app keeps exiting, giving up');
         return;
       }
-      this._retryId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, switching ? 0 : 3000, () => {
+      this._retryId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 3000, () => {
         this._retryId = 0;
         this._spawn();
         return GLib.SOURCE_REMOVE;
@@ -67,7 +63,7 @@ export default class PixelDesktopExtension extends Extension {
   }
 
   _claim(win) {
-    // only the room itself; the app's popups (date picker, dropdowns) keep their own size and place
+    // only the board itself; any popups keep their own size and place
     if (!this._client?.owns_window(win) || win.get_window_type() !== Meta.WindowType.NORMAL || win.get_transient_for()) return;
     this._window = win;
     win.set_type(Meta.WindowType.DESKTOP);
@@ -78,20 +74,13 @@ export default class PixelDesktopExtension extends Extension {
     this._place();
   }
 
-  // Reads the monitor and view choices; swaps the app when the view changed. True when the monitor choice changed.
+  // Reads the monitor choice. True when it changed.
   _readChoice() {
     let settings = {};
     try {
       const [, bytes] = GLib.file_get_contents(GLib.build_filenamev([DATA_DIR, 'data.json']));
       settings = JSON.parse(new TextDecoder().decode(bytes)).settings ?? {};
     } catch { /* no data yet */ }
-    const view = settings.view === 'pegboard' ? 'pegboard' : 'pixel';
-    if (this._view && view !== this._view && this._client) {
-      this._switching = true;
-      this._restarts = 0;
-      this._client.get_subprocess()?.force_exit();
-    }
-    this._view = view;
     const choice = settings.monitor || 'auto';
     const changed = choice !== this._choice;
     this._choice = choice;
