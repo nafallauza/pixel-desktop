@@ -1,4 +1,4 @@
-// Launches app/main.js as a Wayland client we own, then turns its window into the desktop layer:
+// Launches app/main.js (pixel room) or app/web.js (Pegboard) as a Wayland client we own, then turns its window into the desktop layer:
 // below every window, on all workspaces, hidden from Alt+Tab / overview, sized to the chosen monitor's work area.
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
@@ -43,18 +43,22 @@ export default class PixelDesktopExtension extends Extension {
   }
 
   _spawn() {
+    const pegboard = this._view === 'pegboard' && GLib.file_test(`${this.path}/pegboard/index.html`, GLib.FileTest.EXISTS);
     const launcher = new Gio.SubprocessLauncher({ flags: Gio.SubprocessFlags.NONE });
-    const client = Meta.WaylandClient.new_subprocess(global.context, launcher, ['gjs', '-m', `${this.path}/app/main.js`]);
+    const client = Meta.WaylandClient.new_subprocess(global.context, launcher, ['gjs', '-m', `${this.path}/app/${pegboard ? 'web' : 'main'}.js`]);
     this._client = client;
     client.get_subprocess().wait_async(null, () => {
       if (this._client !== client) return; // disabled meanwhile
       this._client = null;
       this._window = null;
-      if (++this._restarts > 5) {
+      // a view switch kills the app on purpose: start the other one right away
+      const switching = this._switching;
+      this._switching = false;
+      if (!switching && ++this._restarts > 5) {
         console.error('pixel-desktop: app keeps exiting, giving up');
         return;
       }
-      this._retryId = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, 3, () => {
+      this._retryId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, switching ? 0 : 3000, () => {
         this._retryId = 0;
         this._spawn();
         return GLib.SOURCE_REMOVE;
@@ -74,13 +78,21 @@ export default class PixelDesktopExtension extends Extension {
     this._place();
   }
 
-  // true when the choice changed
+  // Reads the monitor and view choices; swaps the app when the view changed. True when the monitor choice changed.
   _readChoice() {
-    let choice = 'auto';
+    let settings = {};
     try {
       const [, bytes] = GLib.file_get_contents(GLib.build_filenamev([DATA_DIR, 'data.json']));
-      choice = JSON.parse(new TextDecoder().decode(bytes)).settings?.monitor || 'auto';
+      settings = JSON.parse(new TextDecoder().decode(bytes)).settings ?? {};
     } catch { /* no data yet */ }
+    const view = settings.view === 'pegboard' ? 'pegboard' : 'pixel';
+    if (this._view && view !== this._view && this._client) {
+      this._switching = true;
+      this._restarts = 0;
+      this._client.get_subprocess()?.force_exit();
+    }
+    this._view = view;
+    const choice = settings.monitor || 'auto';
     const changed = choice !== this._choice;
     this._choice = choice;
     return changed;

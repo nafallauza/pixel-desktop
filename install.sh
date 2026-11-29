@@ -3,6 +3,8 @@
 set -euo pipefail
 uuid=pixel-desktop@nafallauza
 src="$(cd "$(dirname "$0")" && pwd)/$uuid"
+# The Pegboard view ships as a git submodule; without it only the pixel room is offered.
+git -C "$(dirname "$src")" submodule update --init --quiet 2>/dev/null || echo "Folder pegboard tidak ada: tampilan Pegboard tidak tersedia."
 dest="$HOME/.local/share/gnome-shell/extensions/$uuid"
 
 mkdir -p "$HOME/.local/share/fonts/pixel-desktop"

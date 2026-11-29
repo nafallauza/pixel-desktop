@@ -589,6 +589,13 @@ export function createUI(scene, toScreen) {
   const monitorBtns = MONITORS.map(([id, text]) => button(text, ['btn', 'sm'], () => { monitorChoice = id; showMonitorChoice(); }));
   const showMonitorChoice = () => monitorBtns.forEach((b, i) => (MONITORS[i][0] === monitorChoice ? b.add_css_class('on') : b.remove_css_class('on')));
   const monitorHint = label('Otomatis = pindah ke monitor saat dicolok, kembali ke laptop saat dicabut.', ['muted'], { wrap: true });
+  // settings.view picks what the extension shows; Pegboard ships as the pegboard/ submodule next to app/
+  const VIEWS = [['pixel', 'Kamar pixel'], ['pegboard', 'Pegboard']];
+  const hasPegboard = Gio.File.new_for_uri(import.meta.url).get_parent().get_parent().resolve_relative_path('pegboard/index.html').query_exists(null);
+  let viewChoice = 'pixel';
+  const viewBtns = VIEWS.map(([id, text]) => button(text, ['btn', 'sm'], () => { viewChoice = id; showViewChoice(); }));
+  const showViewChoice = () => viewBtns.forEach((b, i) => (VIEWS[i][0] === viewChoice ? b.add_css_class('on') : b.remove_css_class('on')));
+  const viewHint = label('Pegboard = papan minimal. Kembali ke kamar pixel lewat Pengaturan Pegboard.', ['muted'], { wrap: true });
   // Google task lists to show; new tasks go to the first chosen one
   let picked = new Set();
   const gBox = new Gtk.FlowBox({ selection_mode: Gtk.SelectionMode.NONE, max_children_per_line: 2, column_spacing: 6, row_spacing: 6 });
@@ -607,6 +614,7 @@ export function createUI(scene, toScreen) {
   }
   [field('Nama panggilan', fName), field('Kota (untuk cuaca)', fCity), field('Nama kucing', fCat), msgL,
     field('Tampilkan ruangan di', box(H, [], 6, monitorBtns)), monitorHint,
+    ...(hasPegboard ? [field('Tampilan desktop', box(H, [], 6, viewBtns)), viewHint] : []),
     label('GOOGLE TASKS', ['small-head'], { margin_top: 8 }), gBox, gMsg,
   ].forEach(w => dlg.body.append(w));
   const saveB = button('Simpan', ['btn', 'primary'], saveSettings);
@@ -619,6 +627,7 @@ export function createUI(scene, toScreen) {
   function openSettings() {
     fName.text = settings.name || ''; fCity.text = settings.city || ''; fCat.text = settings.cat || 'Mochi';
     monitorChoice = settings.monitor === 'laptop' ? 'laptop' : 'auto'; showMonitorChoice();
+    viewChoice = settings.view === 'pegboard' ? 'pegboard' : 'pixel'; showViewChoice();
     picked = new Set(settings.gtLists ?? []); showLists();
     msgL.label = settings.place ? `Cuaca: ${settings.place}` : 'Semua data tersimpan di laptop ini saja.';
     settingsModal.visible = true;
@@ -626,7 +635,7 @@ export function createUI(scene, toScreen) {
   }
   async function saveSettings() {
     const city = fCity.text.trim();
-    const next = { ...settings, name: fName.text.trim(), cat: fCat.text.trim() || 'Mochi', city, monitor: monitorChoice, gtLists: gLists.filter(l => picked.has(l.uid)).map(l => l.uid) };
+    const next = { ...settings, name: fName.text.trim(), cat: fCat.text.trim() || 'Mochi', city, monitor: monitorChoice, view: viewChoice, gtLists: gLists.filter(l => picked.has(l.uid)).map(l => l.uid) };
     if (city && city !== settings.city) {
       msgL.label = 'Mencari kota…';
       saveB.sensitive = false;
