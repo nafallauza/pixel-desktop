@@ -3,9 +3,6 @@
 set -euo pipefail
 uuid=pixel-desktop@nafallauza
 src="$(cd "$(dirname "$0")" && pwd)/$uuid"
-# Pegboard ships as a git submodule (a plain download has no git, so check the folder instead)
-git -C "$(dirname "$src")" submodule update --init --quiet 2>/dev/null || true
-[ -f "$src/pegboard/index.html" ] || { echo "Folder pegboard kosong. Clone ulang dengan: git clone --recursive https://github.com/nafallauza/pixel-desktop.git"; exit 1; }
 dest="$HOME/.local/share/gnome-shell/extensions/$uuid"
 
 mkdir -p "$(dirname "$dest")"

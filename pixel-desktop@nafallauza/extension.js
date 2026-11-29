@@ -1,4 +1,4 @@
-// Launches app/web.js (Pegboard in a WebKit view) as a Wayland client we own, then turns its window into the desktop layer:
+// Launches app/main.js (the GTK board) as a Wayland client we own, then turns its window into the desktop layer:
 // below every window, on all workspaces, hidden from Alt+Tab / overview, sized to the chosen monitor's work area.
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
@@ -17,7 +17,7 @@ export default class PixelDesktopExtension extends Extension {
       global.display.connect('workareas-changed', () => this._place()),
     ];
     this._monitorsId = Main.layoutManager.connect('monitors-changed', () => this._place());
-    // Pegboard's settings save the monitor choice in data.json (written atomically, so watch the folder for the rename).
+    // The app saves the monitor choice in data.json (written atomically, so watch the folder for the rename).
     GLib.mkdir_with_parents(DATA_DIR, 0o700);
     this._dirMon = Gio.File.new_for_path(DATA_DIR).monitor_directory(Gio.FileMonitorFlags.WATCH_MOVES, null);
     this._dirMon.connect('changed', (_m, file, other) => {
@@ -44,7 +44,7 @@ export default class PixelDesktopExtension extends Extension {
 
   _spawn() {
     const launcher = new Gio.SubprocessLauncher({ flags: Gio.SubprocessFlags.NONE });
-    const client = Meta.WaylandClient.new_subprocess(global.context, launcher, ['gjs', '-m', `${this.path}/app/web.js`]);
+    const client = Meta.WaylandClient.new_subprocess(global.context, launcher, ['gjs', '-m', `${this.path}/app/main.js`]);
     this._client = client;
     client.get_subprocess().wait_async(null, () => {
       if (this._client !== client) return; // disabled meanwhile
