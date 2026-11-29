@@ -1,0 +1,103 @@
+/* GTK CSS. Dark values switch on when the window gets the "dark" class (GNOME Settings → Appearance). */
+window.pd {
+  --paper: #f6ead8; --paper2: #efdcc0; --ink: #2a1c16; --text: #2a1c16; --field: #fffaf1; --hover: #fff6e8;
+  --rule: rgba(42, 28, 22, .3); --hol-bg: #f4cfc4; --cuti-bg: #f6e1b0; --cuti-fg: #8a5a12; --greet: #3f6f74; --alert: #c45a4a;
+  --shadow: rgba(42, 28, 22, .35);
+  --cream: #f6ead8; --red: #c45a4a; --teal: #3f6f74; --yellow: #e2b04a; --dark: #2a1c16;
+  background: #2a1c16; color: var(--text);
+  font-family: "VT323", monospace; font-size: 20px;
+}
+window.pd.dark {
+  --paper: #2b2530; --paper2: #3a3141; --ink: #120d10; --text: #efe3cf; --field: #221d27; --hover: #463c4e;
+  --rule: rgba(239, 227, 207, .25); --hol-bg: #5c3030; --cuti-bg: #5a4520; --cuti-fg: #f2c879; --greet: #8fcfd3; --alert: #f0907e;
+  --shadow: rgba(0, 0, 0, .5);
+}
+
+.w { background: var(--paper); border: 3px solid var(--ink); box-shadow: 5px 5px 0 var(--shadow); }
+.wh { background: var(--teal); color: var(--cream); border-bottom: 3px solid var(--ink); padding: 4px 8px 4px 10px; min-height: 26px; }
+.wh.red { background: var(--red); }
+.wh.yellow { background: var(--yellow); color: var(--dark); }
+.wh.plain { background: var(--paper2); color: var(--text); border: 3px solid var(--ink); border-bottom: 0; }
+.wt { font-family: "Silkscreen", monospace; font-size: 12px; }
+.wb { padding: 10px 12px 12px; }
+.muted { font-family: "Silkscreen", monospace; font-size: 11px; opacity: .8; }
+.wb .muted { font-family: "VT323", monospace; font-size: 18px; }
+.strong { font-weight: bold; }
+.small-head, .donehead { font-family: "Silkscreen", monospace; font-size: 11px; }
+
+/* not "all: unset": in GTK that also wipes the --variables above */
+button.btn, button.chip, button.x, button.weather, button.cover, button.swatch, button.d, button.due { background: none; border: none; border-radius: 0; box-shadow: none; text-shadow: none; outline: none; min-height: 0; min-width: 0; padding: 0; margin: 0; }
+button.btn { background: var(--paper2); color: var(--text); border: 2px solid var(--ink); box-shadow: 2px 2px 0 var(--ink); padding: 2px 12px; min-height: 30px; }
+button.btn:hover { background: var(--hover); }
+button.btn:active { box-shadow: none; margin: 2px -2px -2px 2px; }
+button.btn:disabled { opacity: .4; }
+button.btn.sm { min-height: 24px; padding: 0 8px; }
+button.btn.icon { padding: 0; min-width: 34px; min-height: 34px; }
+button.btn.icon.sm { min-width: 26px; min-height: 26px; }
+button.btn.icon.ghost { background: none; border: none; box-shadow: none; min-width: 24px; min-height: 24px; opacity: .45; }
+button.btn.icon.ghost:hover { opacity: 1; }
+button.btn.primary, button.btn.on { background: var(--yellow); color: var(--dark); }
+button:focus-visible, entry:focus-within { outline: 3px dashed var(--alert); outline-offset: 2px; }
+button.weather { background: var(--paper); color: var(--text); border: 2px solid var(--ink); padding: 1px 6px; font-family: "Silkscreen", monospace; font-size: 11px; }
+button.x { padding: 0 6px; font-size: 24px; color: inherit; }
+button.chip { border: 2px solid var(--ink); background: var(--paper2); color: var(--text); padding: 2px 5px; min-width: 92px; font-family: "Silkscreen", monospace; font-size: 10px; }
+button.chip.proses { background: #b9dcc2; color: var(--dark); }
+
+entry { background: var(--field); color: var(--text); border: 2px solid var(--ink); border-radius: 0; min-height: 30px; padding: 0 8px; box-shadow: none; }
+textview, textview text { background: transparent; color: inherit; }
+
+.time { font-size: 72px; letter-spacing: 2px; }
+.greet { color: var(--greet); }
+.pomomode { color: var(--alert); font-family: "Silkscreen", monospace; font-size: 12px; }
+
+.grid .dow { font-family: "Silkscreen", monospace; font-size: 10px; }
+.grid .d { padding: 1px 0; border: 2px solid transparent; color: var(--text); }
+.grid button.d:hover { background: var(--hover); }
+.grid .sel { border: 2px dashed var(--ink); }
+.grid .sun, .grid .hol { color: var(--alert); }
+.grid .hol { background: var(--hol-bg); }
+.grid .cuti { background: var(--cuti-bg); color: var(--cuti-fg); }
+.grid .today { border-color: var(--ink); background: var(--yellow); color: var(--dark); }
+.grid .off { opacity: .35; }
+.upcoming { margin-top: 6px; padding-top: 6px; border-top: 2px dashed var(--rule); font-size: 18px; }
+.agenda .ev { font-size: 19px; }
+.agenda .ev.now { color: var(--greet); }
+button.due { margin-top: 2px; padding: 0 5px; border: 1px solid var(--rule); color: var(--text); font-size: 16px; }
+button.due.soon { background: var(--cuti-bg); color: var(--cuti-fg); }
+button.due.late { background: var(--hol-bg); color: var(--alert); border-color: var(--alert); }
+
+/* calendar popover (deadline) and the calendar picker in the agenda form */
+popover.picker > contents, dropdown popover > contents { background: var(--paper); color: var(--text); border: 3px solid var(--ink); border-radius: 0; box-shadow: 5px 5px 0 var(--shadow); padding: 8px; }
+popover.picker calendar { background: transparent; color: var(--text); border: none; }
+popover.picker calendar > grid > label.day-number:selected { background: var(--yellow); color: var(--dark); border-radius: 0; }
+popover.picker calendar > grid > label.today { box-shadow: inset 0 -2px var(--alert); }
+dropdown > button { background: var(--paper2); color: var(--text); border: 2px solid var(--ink); border-radius: 0; box-shadow: none; min-height: 24px; padding: 0 6px; }
+
+.todos .row { padding: 3px 0; border-bottom: 1px dashed var(--rule); }
+.done { margin-top: 8px; background: #f7e08a; color: var(--dark); border: 2px solid var(--ink); padding: 6px 8px; }
+.done .row > label { opacity: .7; }
+
+.book { background: none; }
+button.cover { padding: 0; }
+button.cover:hover { filter: brightness(1.08); }
+.book-title { font-family: "Silkscreen", monospace; font-size: 14px; color: #2a1c16; }
+.book-name { font-size: 20px; color: #5e3820; }
+
+.note { color: var(--dark); }
+.note .wh { background: rgba(0, 0, 0, .08); color: var(--dark); border-bottom: 2px dashed rgba(42, 28, 22, .4); }
+.note.c0 { background: #f7e08a; } .note.c1 { background: #f4b7a8; } .note.c2 { background: #b9dcc2; } .note.c3 { background: #b8cdea; }
+.notetext { padding: 8px 10px; }
+button.swatch { min-width: 16px; min-height: 16px; border: 2px solid var(--dark); background: rgba(255, 255, 255, .5); }
+
+.dock { opacity: .5; transition: opacity 200ms; }
+.dock:hover { opacity: 1; }
+.bubble { background: var(--paper); border: 3px solid var(--ink); padding: 2px 10px; }
+
+.modal { background: rgba(20, 14, 10, .55); }
+.dialog .wb > box > label { margin-top: 4px; }
+.spread { background: #6b4630; border: 3px solid var(--ink); padding: 10px; box-shadow: 5px 5px 0 var(--shadow); }
+.page { background: var(--paper); border: 2px solid var(--ink); padding: 18px 22px; }
+.q { font-size: 26px; }
+.jtext { font-size: 22px; }
+flowboxchild { padding: 0; }
+.tag { font-family: "Silkscreen", monospace; font-size: 10px; opacity: .7; }
